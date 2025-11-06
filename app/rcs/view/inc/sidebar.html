@@ -1,0 +1,93 @@
+
+<section class="sidebar" >
+
+
+    <ul class="sidebar-menu" id="sidebar-menu" v-show="!!account_info.id">
+
+        <li class="treeview">
+            <a href="/rcs/main/app"><i class="fa fa-rocket"></i>
+                <span>RCS</span>
+            </a>
+        </li>
+
+        <li class="treeview">
+            <a href="/rcs/main/index"><i class="fa fa-tachometer"></i>
+                <span>後台首頁</span>
+            </a>
+        </li>
+
+        <li class="treeview">
+            <a href="/rcs/main/msg"><i class="fa fa-link"></i>
+                <span>訊息管理</span>
+                <!-- <span class="pull-right-container">
+                    <i class="fa fa-angle-left pull-right"></i>
+                </span> -->
+            </a>
+        </li>
+
+        <li class="treeview">
+            <a href="#"><i class="fa fa-paper-plane"></i>
+                <span>帳務查詢</span>
+                <span class="pull-right-container">
+                    <i class="fa fa-angle-left pull-right"></i>
+                </span>
+            </a>
+            <ul class="treeview-menu">
+                <li><a href="/rcs/main/acc">帳務查詢</a></li>
+                <li><a href="#">發送查詢</a></li>
+                <!-- <li><a href="#"></a></li> -->
+            </ul>
+        </li> 
+
+        <!-- <li class="treeview" id="sidebar_root_main1" v-show="agent_info.admin_type == 2 || agent_info.admin_type == 3">
+            <a href="/agency/main/index"><i class="fa fa-link"></i>
+                <span>{{agent_info.group_name}}首页</span>
+            </a>
+        </li>
+
+        <li class="treeview active" id="sidebar_root_room" v-show="agent_info.admin_type == 2">
+            <a href="#"><i class="fa fa-link"></i>
+                <span>红包群管理</span>
+                <span class="pull-right-container">
+                    <i class="fa fa-angle-left pull-right"></i>
+                </span>
+            </a>
+            <ul class="treeview-menu">
+                <li id="sidebar_sub_roomlist"><a href="/agency/room/index">红包群列表</a></li>
+                <li id="sidebar_sub_userlist"><a href="/agency/user/index">会员列表</a></li>
+                <li class="treeview" id="sidebar_root_report" v-show="agent_info.admin_type == 2 || agent_info.admin_type == 3">
+                    <a href="#">
+                        <i class="fa fa-link"></i>
+                        <span>报表查询</span>
+                        <span class="pull-right-container">
+                    <i class="fa fa-angle-left pull-right"></i>
+                </span>
+                    </a>
+                    <ul class="treeview-menu">
+                        <li id="sidebar_sub_envelope"><a href="/agency/report/envelope">红包查询</a></li>
+                        <li id="sidebar_sub_report"><a href="/agency/report/index">报表查询</a></li>
+                        <li id="sidebar_sub_order"><a href="/agency/report/order">注单查询</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+
+
+        <li class="treeview active" id="sidebar_root_payment" v-show="agent_info.admin_type == 2 || agent_info.admin_type == 3">
+            <a href="#"><i class="fa fa-link"></i>
+                <span>支付管理</span>
+                <span class="pull-right-container">
+                    <i class="fa fa-angle-left pull-right"></i>
+                </span>
+            </a>
+            <ul class="treeview-menu">
+                <li id="sidebar_pay_setting"><a href="/agency/payment/setting">支付设置</a></li>
+                <li id="sidebar_pay_report"><a href="/agency/payment/report">支付日报</a></li>
+                <li id="sidebar_pay_orderlist"><a href="/agency/payment/orderlist">订单查询</a></li>
+            </ul>
+        </li> -->
+
+    </ul>
+    <!-- /.sidebar-menu -->
+</section>
+<!-- /.sidebar -->

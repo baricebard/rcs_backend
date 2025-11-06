@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {include file="inc/head"/}
+</head>
+
+<body class="hold-transition fixed sidebar-mini">
+
+<!-- Main Header -->
+<header class="main-header">
+    {include file="inc/header"/}
+</header>
+<div class="wrapper" id="content">
+
+    <aside class="main-sidebar">
+        {include file="inc/sidebar"/}
+    </aside>
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        <!-- Content Header (Page header) -->
+        <section class="content-header">
+            <h1>
+                后台管理
+                <!--<small>Optional description</small>-->
+            </h1>
+            <ol class="breadcrumb">
+                <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
+                <li class="active">Here</li>
+            </ol>
+        </section>
+
+        <!-- Main content -->
+        <section class="content">
+            <div class="box box-default">
+                <div class="overlay" id="overlay">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-tag"></i> Color Palette</h3>
+
+                </div>
+                <div class="box-header with-border">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-warning">Left</button>
+                        <button type="button" class="btn btn-danger">Right</button>
+                    </div>
+                </div>
+                <div class="box-body">
+                </div>
+                <!-- /.box-body -->
+            </div>
+        </section>
+        <!-- /.content -->
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- Main Footer -->
+    <footer class="main-footer">
+        {include file="inc/footer"/}
+    </footer>
+
+    <!-- Control Sidebar -->
+    <aside class="control-sidebar control-sidebar-dark">
+        {include file="inc/sidebar2"/}
+    </aside>
+    <!-- /.control-sidebar -->
+    <!-- Add the sidebar's background. This div must be placed
+         immediately after the control sidebar -->
+    <div class="control-sidebar-bg"></div>
+</div>
+<!-- ./wrapper -->
+
+{include file="inc/extend"/}
+
+{include file='inc/js' /}
+<!-- Morris Chart Start-->
+<script src="/static/lte/plugins/morris/raphael-min.js"></script>
+<script src="/static/lte/plugins/morris/morris.js"></script>
+<!-- Morris Chart End-->
+<!--<script src="/static/lte/plugins/chartjs/2.4/Chart.min.js"></script>-->
+<script>
+
+    //const { createApp, ref } = Vue;
+
+    user_app = createApp({
+        setup() {
+            const message = ref('自動發送測試')
+            return {
+                message
+            }
+        },
+        data(){
+            return{
+                user_info:{id:0,name:'',agent_sn:'',group_name:'',score:0},
+                target_pwd : {old_pwd:'',new_pwd:'',chk_pwd:''},
+            }
+        }, 
+        methods: {
+
+        },
+        mounted() {
+            getUserInfo();
+        }
+    }).mount('#content')
+
+</script>
+
+</body>
+</html>

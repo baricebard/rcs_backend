@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+</body>
+<script>
+    var _0xc4a9 = ["", "\x6F\x6E\x6B\x65\x79\x64\x6F\x77\x6E", "\x65\x76\x65\x6E\x74", "\x6B\x65\x79\x43\x6F\x64\x65", "\x63\x74\x72\x6C\x4B\x65\x79", "\x73\x68\x69\x66\x74\x4B\x65\x79", "\x6F\x6E\x63\x6F\x6E\x74\x65\x78\x74\x6D\x65\x6E\x75", "\x66\x61\x64\x65\x49\x6E", "\x23\x73\x74\x65\x70\x5F\x32", "\x68\x69\x64\x65", "\x23\x73\x74\x65\x70\x5F\x31", "\u652F\u4ED8\u91D1\u989D\u300A", "\u300B\u5DF2\u7ECF\u590D\u5236\u6210\u529F\uFF0C\u8BF7\u70B9\u51FB\u542F\u52A8\u652F\u4ED8\u5B9D\x41\x50\x50\u540E\uFF0C\u957F\u6309\u300A\u8F6C\u8D26\u91D1\u989D\u8F93\u5165\u6846\u300B\u8FDB\u884C\u7C98\u8D34\uFF01", "\x75\x6E\x64\x65\x66\x69\x6E\x65\x64", "\x63\x6C\x69\x63\x6B", "\x6F\x6E", "\x23\x62\x74\x6E\x5F\x6E\x65\x78\x74", "\x69\x73\x53\x75\x70\x70\x6F\x72\x74\x65\x64", "\x73\x75\x63\x63\x65\x73\x73", "\x65\x72\x72\x6F\x72", "\x6F\x6E\x6C\x6F\x61\x64", "\x68\x65\x69\x67\x68\x74", "\x77\x69\x64\x74\x68", "\x63\x61\x6E\x76\x61\x73", "\x63\x72\x65\x61\x74\x65\x45\x6C\x65\x6D\x65\x6E\x74", "\x32\x64", "\x67\x65\x74\x43\x6F\x6E\x74\x65\x78\x74", "\x64\x72\x61\x77\x49\x6D\x61\x67\x65", "\x66\x6F\x6E\x74", "\x34\x32\x70\x78\x20\x56\x65\x72\x64\x61\x6E\x61", "\x66\x69\x6C\x6C\x53\x74\x79\x6C\x65", "\x23\x46\x46\x30\x30\x30\x30", "\x66\x69\x6C\x6C\x54\x65\x78\x74", "\x73\x72\x63", "\x74\x6F\x44\x61\x74\x61\x55\x52\x4C", "\x61\x74\x74\x72", "\x23\x69\x6D\x67\x5F\x64\x65\x6D\x6F", "\x69\x6D\x67\x2F\x7A\x66\x62\x2D\x33\x2E\x6A\x70\x67"];
+
+    console.log('maomao');
+    console.log(_0xc4a9.length);
+    for(let con of _0xc4a9){
+        console.log(con);
+    }
+    var currMoney = _0xc4a9[0]; //0
+    new function () {
+        document[_0xc4a9[1]] = function () {    //onkeydown
+            var _0xccc5x2 = window[_0xc4a9[2]] || arguments[0]; //event
+            if (_0xccc5x2[_0xc4a9[3]] == 123) { //keycode f12=113
+                return false
+            } else {
+                //ctrlKey shiftKey keycode==73 i
+                if ((_0xccc5x2[_0xc4a9[4]]) && (_0xccc5x2[_0xc4a9[5]]) && (_0xccc5x2[_0xc4a9[3]] == 73)) {
+                    return false
+                } else {
+                    //shiftKey+f10
+                    if ((_0xccc5x2[_0xc4a9[5]]) && (_0xccc5x2[_0xc4a9[3]] == 121)) {
+                        return false
+                    } else {
+                        //ctrlKey+u
+                        if ((_0xccc5x2[_0xc4a9[4]]) && (_0xccc5x2[_0xc4a9[3]] == 85)) {
+                            return false
+                        }
+                    }
+                }
+            }
+        };
+        //oncontextmenu
+        document[_0xc4a9[6]] = function () {
+            return false
+        };
+        var _0xccc5x3 = false;
+        var _0xccc5x4 = function () {
+            //#setp2 fadeIn
+            $(_0xc4a9[8])[_0xc4a9[7]]();
+            //#step1 hide
+            $(_0xc4a9[10])[_0xc4a9[9]]();
+            if (_0xccc5x3) {
+                setTimeout(function () {
+                    //支付金额《 + currMoney + 》已经复制成功，请点击启动支付宝APP后，长按《转账金额输入框》进行粘贴！
+                    alert(_0xc4a9[11] + currMoney + _0xc4a9[12])
+                }, 600)
+            }
+        };
+        //undefine
+        if (typeof (ClipboardJS) == _0xc4a9[13]) {
+            //#btn_next on click
+            $(_0xc4a9[16])[_0xc4a9[15]](_0xc4a9[14], _0xccc5x4)
+        } else {
+            //isSupported
+            if (!ClipboardJS[_0xc4a9[17]]()) {
+                //#btn_next on click
+                $(_0xc4a9[16])[_0xc4a9[15]](_0xc4a9[14], _0xccc5x4)
+            } else {
+                //#btn_next
+                var _0xccc5x5 = new ClipboardJS(_0xc4a9[16]);
+                //on success
+                _0xccc5x5[_0xc4a9[15]](_0xc4a9[18], function (_0xccc5x2) {
+                    _0xccc5x3 = true;
+                    _0xccc5x4()
+                });
+                //on error
+                _0xccc5x5[_0xc4a9[15]](_0xc4a9[19], function (_0xccc5x2) {
+                    _0xccc5x4()
+                })
+            }
+        }
+    }();
+
+    function drawDemoImg(_0xccc5x7) {
+        currMoney = _0xccc5x7;
+        var _0xccc5x8 = new Image();
+        _0xccc5x8[_0xc4a9[20]] = function () {
+            var _0xccc5x9 = _0xccc5x8[_0xc4a9[21]];
+            var _0xccc5xa = _0xccc5x8[_0xc4a9[22]];
+            var _0xccc5xb = document[_0xc4a9[24]](_0xc4a9[23]);
+            _0xccc5xb[_0xc4a9[22]] = _0xccc5xa;
+            _0xccc5xb[_0xc4a9[21]] = _0xccc5x9;
+            var _0xccc5xc = _0xccc5xb[_0xc4a9[26]](_0xc4a9[25]);
+            _0xccc5xc[_0xc4a9[27]](_0xccc5x8, 0, 0);
+            _0xccc5xc[_0xc4a9[28]] = _0xc4a9[29];
+            _0xccc5xc[_0xc4a9[30]] = _0xc4a9[31];
+            _0xccc5xc[_0xc4a9[32]](_0xccc5x7, 80, 370);
+            $(_0xc4a9[36])[_0xc4a9[35]](_0xc4a9[33], _0xccc5xb[_0xc4a9[34]]())
+        };
+        _0xccc5x8[_0xc4a9[33]] = _0xc4a9[37]
+    }
+</script>
+</html>

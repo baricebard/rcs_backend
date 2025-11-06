@@ -1,0 +1,15 @@
+CREATE TABLE `env_rcs_msg` (
+	`id` INT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+	`user_id` INT(20) UNSIGNED NOT NULL COMMENT '訊息所屬 user',
+	`msg` TEXT NULL DEFAULT NULL COMMENT '訊息' COLLATE 'utf8_general_ci',
+	`img` VARCHAR(255) NULL DEFAULT NULL COMMENT '圖片路徑' COLLATE 'utf8_general_ci',
+	`cs_tel` VARCHAR(13) NULL DEFAULT NULL COMMENT '客服號碼' COLLATE 'utf8_general_ci',
+	`status` TINYINT(3) NULL DEFAULT '1',
+	`create_time` INT(10) UNSIGNED NULL DEFAULT '0',
+	`update_time` INT(10) UNSIGNED NULL DEFAULT '0',
+	PRIMARY KEY (`id`) USING BTREE
+)
+COLLATE='utf8_general_ci'
+ENGINE=MyISAM
+ROW_FORMAT=DYNAMIC
+;

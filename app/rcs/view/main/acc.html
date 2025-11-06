@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {include file="inc/head"/}
+</head>
+
+<body class="hold-transition fixed sidebar-mini">
+
+<!-- Main Header -->
+<header class="main-header">
+    {include file="inc/header"/}
+</header>
+
+<div class="wrapper" id="content">
+
+    <aside class="main-sidebar">
+        {include file="inc/sidebar"/}
+    </aside>
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        <!-- Content Header (Page header) -->
+        <section class="content-header">
+            <h1>
+                帳務查詢
+                <!--<small>Optional description</small>-->
+            </h1>
+            <ol class="breadcrumb">
+                <li><a href="#"><i class="fa fa-dashboard"></i> 管理後台</a></li>
+                <li class="active">帳務查詢</li>
+            </ol>
+        </section>
+
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="box-header with-border">
+                <form>
+                    <div class="row">
+
+                        <div class="col-sm-8">
+                            <div class="form-group">
+                                <label>起始結束日期</label>
+                                <div class="input-group">
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-clock-o"></i>
+                                    </div>
+                                    <input class="form-control pull-right" id="reservationtime" type="text">
+                                </div>
+                                <!-- /.input group -->
+                            </div>
+                        </div>
+                        <div class="col-sm-4" >
+                            <div class="form-group">
+                                <label class="col-sm-12">操作</label>
+                                <input type="button" class="btn btn-danger col-sm-6" value="重置">
+                                <input type="button" class="btn btn-primary col-sm-6" value="查詢" onclick="getOrderList()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+
+
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="box box-default">
+                <div class="overlay" id="overlay" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-tag"></i>訊息列表時間範圍</h3>
+                    {{table_date.start_dt}} ~ {{table_date.end_dt}}
+
+                </div>
+                <div class="box-header with-border">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-warning">Left</button>
+                        <button type="button" class="btn btn-danger">Right</button>
+                    </div>
+                </div>
+                <div class="box-body">
+
+                    <table id="order_table" class="dataTables_wrapper form-inline row-border display" cellspacing="0" width="100%">
+                        <thead>
+                        <tr>
+                            <th>發送時間</th><th>電話號碼</th><th>訊息內容</th><th>接收狀態</th><th>操作</th>
+                        </tr>
+                        </thead>
+                        <tfoot>
+                        <tr>
+                            <th>發送時間</th><th>電話號碼</th><th>訊息內容</th><th>接收狀態</th><th>操作</th>
+                        </tr>
+                        </tfoot>
+                    </table>
+
+
+
+
+                </div>
+                <!-- /.box-body -->
+            </div>
+        </section>
+        <!-- /.content -->
+
+        <div id="source_modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content radius">
+                    <div class="modal-header">
+                        <h3 class="modal-title">
+                            訊息內容
+                            <a class="close" data-dismiss="modal" aria-hidden="true" href="javascript:">×</a>
+                        </h3>
+                    </div>
+
+                    <div class="box-body">
+                        <form class="form-horizontal" action="" role="form">
+                            <div class="form-group" v-for="(val,key) in target_order">
+                                <label class="col-sm-2 control-label">{{key}}</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" :value="val" disabled>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn" data-dismiss="modal" aria-hidden="true" onclick="">關閉</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- Main Footer -->
+    <footer class="main-footer">
+        {include file="inc/footer"/}
+    </footer>
+
+    <!-- Control Sidebar -->
+    <aside class="control-sidebar control-sidebar-dark">
+        {include file="inc/sidebar2"/}
+    </aside>
+    <!-- /.control-sidebar -->
+    <!-- Add the sidebar's background. This div must be placed
+         immediately after the control sidebar -->
+    <div class="control-sidebar-bg"></div>
+</div>
+<!-- ./wrapper -->
+
+{include file="inc/extend"/}
+
+{include file='inc/js' /}
+<!-- Morris Chart Start-->
+<script src="/static/lte/plugins/morris/raphael-min.js"></script>
+<script src="/static/lte/plugins/morris/morris.js"></script>
+<!-- Morris Chart End-->
+<!--<script src="/static/lte/plugins/chartjs/2.4/Chart.min.js"></script>-->
+<script>
+
+    let order_list_table;
+
+    //如果 Header 沒有被載入，這裡就要載入
+    //const { createApp, ref } = Vue;
+
+    main_vm = createApp({
+        setup() {
+            const message = ref('自動發送測試')
+            return {
+                message
+            }
+        },
+        data() {
+            return {
+                account_info:{id:0,nickname:'',user_sn:'',score:0},
+                target_pwd : {old_pwd:'',new_pwd:'',chk_pwd:''},
+                order_list:[],
+                target_order:{id:0,order_uid:'',notify_url:''},
+                query_param :{
+                    start_ts:0,
+                    end_ts:0,
+                },
+                table_date:{
+                    start_dt:'',
+                    end_dt:'',
+                }
+            }
+        },
+        methods: {
+            clearTargetOrder:function(){
+                main_vm.target_order = {id:0,order_uid:'',notify_url:''};
+            },
+            targetOrder:function(id){
+                this.clearTargetOrder();
+                //console.log(id);
+                for(let order of this.order_list ){
+                    //console.log(order);
+                    if(parseInt(id) === parseInt(order.id)){
+                        main_vm.target_order = order;
+                        break;
+                    }
+                }
+            }
+        },
+        filters:{
+            toDateTime:function(ts,format){
+                // 'YYYY-MM-DD HH:mm:ss'
+                return moment(ts,'X').format(format);
+            }
+        },
+        mounted() {
+            $('#sidebar_root_payment').addClass('active');
+            $(`a[href="${location.pathname}"]`).parent().addClass('active');
+
+            if(!!QueryString['start_ts']){
+                this.query_param.start_ts = QueryString['start_ts'];
+            } else {
+                this.query_param.start_ts = moment().startOf('day').format('X');
+
+            }
+
+            if(!!QueryString['end_ts']){
+                this.query_param.end_ts = QueryString['end_ts'];
+            } else {
+                this.query_param.end_ts = moment().format('X');
+            }
+            //getUserInfo();
+        }
+    }).mount('#content')
+
+    $(function(){
+        initDateRangePicker();
+
+        if(!!QueryString['end_ts'] && !!QueryString['start_ts']){
+            getOrderList();
+        }
+
+    });
+
+    function setOrderStatus(action){
+        $.post({
+            url:'/agency/payment/setOrderStatus',
+            data:{order_id:main_vm.target_order.id,action:action},
+            beforeSend:function(){
+                HoldOn.open();
+            },
+            complete:function(){
+
+                HoldOn.close();
+            },
+            success:function(res){
+                console.log(res);
+
+                if(parseInt(res.code) === 0){
+
+                    for(let key in main_vm.order_list){
+                        if(parseInt(main_vm.order_list[key].id) === parseInt(res.data.id)){
+                            main_vm.order_list[key] = res.data;
+                            renderOrderTable();
+                            break;
+                        }
+                    }
+                }
+                $('#info_modal_title').text('信息');
+                $('#info_modal_code').text(res.code);
+                $('#info_modal_msg').text(res.msg);
+                $('#info_modal').modal('show');
+            }
+        });
+    }
+
+    function showOrder(id){
+        main_vm.targetOrder(id);
+        $('#source_modal').modal('show');
+    }
+
+    function preOrder(id){
+        main_vm.targetOrder(id);
+        $('#operator_modal').modal('show');
+    }
+
+    function getOrderList(){
+        $.post({
+            url:'/agency/payment/getOrderList',
+            data:main_vm.query_param,
+            beforeSend:function(){
+                HoldOn.open();
+            },
+            complete:function(){
+
+                HoldOn.close();
+            },
+            success:function(res){
+                console.log(res);
+
+                if(parseInt(res.code) === 0){
+
+                    main_vm.table_date.start_dt = moment(main_vm.query_param.start_ts,'X').format('YYYY-MM-DD HH:mm:ss');
+                    main_vm.table_date.end_dt = moment(main_vm.query_param.end_ts,'X').format('YYYY-MM-DD HH:mm:ss');
+                    main_vm.order_list = res.data;
+                    renderOrderTable();
+                } else {
+                    $('#info_modal_title').text('错误信息');
+                    $('#info_modal_code').text(res.code);
+                    $('#info_modal_msg').text(res.msg);
+                    $('#info_modal').modal('show');
+                }
+            }
+        });
+    }
+
+    function renderOrderTable(){
+        //console.log('renderOrderTable');
+        if(!!order_list_table){
+            order_list_table.destroy();
+        }
+
+        let $order_table = $('#order_table');
+        order_list_table = $order_table.DataTable({
+            "autoWidth": true,
+            "scrollX": false,
+            "data": main_vm.order_list,
+            "order": [[0, "desc"]],
+            "iDisplayLength": 25,   //默認每頁幾筆
+            "language": {
+                "lengthMenu": "每頁顯示 _MENU_ 筆資料",
+                "zeroRecords": "沒有資料顯示",
+                "info": "顯示第 _PAGE_ 頁, 共 _PAGES_ 頁",
+                "infoEmpty": "沒有允許的資料",
+                "paginate": {
+                    "first":      "第一頁",
+                    "last":       "最後頁",
+                    "next":       "下一頁",
+                    "previous":   "上一頁"
+                },
+                "infoFiltered": "(從全部 _MAX_ 筆資料裡搜索)",
+                "search":"搜索"
+            },
+            "fixedColumns": true,
+            "columns": [
+                {
+                    "targets":0,
+                    "className": "dt-center",
+                    "width" : '20%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>时间<br>订单号</th>
+                        let ts = moment(row.create_time,'X').format('MM-DD HH:mm:ss');
+                        let channel_order_id = row.channel_order_id;
+                        let mer_order_id = row.mer_order_id;
+                        return `${ts}<br>${channel_order_id}<br>${row.order_uid}<br>${mer_order_id}`;
+                    }
+                },
+                {
+                    "targets":1,
+                    "className": "dt-right",
+                    "width" : '10%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>金额</th>
+                        let amount = (parseFloat(row.amount)).toFixed(4);
+                        let pay_amount = (parseFloat(row.pay_amount)).toFixed(4);
+
+                        return `${amount}<br>${pay_amount}`;
+                    }
+                },
+                {
+                    "targets":2,
+                    "className": "dt-center",
+                    "width" : '20%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>状态</th>
+                        let order_stauts = row.order_status;
+
+                        if(parseInt(row.order_status) === 0){
+                            order_stauts = '<span style="color:black">已取消</span>';
+                        } else if(parseInt(row.order_status) === 1){
+                            order_stauts = '<span style="color:darkred">等待支付</span>';
+                        } else if(parseInt(row.order_status) === 2){
+                            order_stauts = '<span style="color:darkgreen">支付完成</span><br><span style="color:darkred">-</span>';
+                        } else if(parseInt(row.order_status) === 3){
+                            order_stauts = '<span style="color:darkgreen">支付完成</span><br><span style="color:darkgreen">通知成功</span>';
+                        }
+
+                        return `${order_stauts}`;
+                    }
+                },
+                {
+                    "targets":3,
+                    "className": "dt-center",
+                    "width" : '10%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>支付方式</th>
+
+                        let pay_type = row.pay_type;
+
+                        if(row.pay_type === 'alipay'){
+                            pay_type = '支付宝';
+                        } else if(row.pay_type === 'wxpay') {
+                            pay_type = '微信';
+                        } else if(row.pay_type === 'bank'){
+
+                            let req_info = JSON.parse(row.request_data);
+                            pay_type = `银行<br>${req_info.bank_account}<br>${req_info.bank_username}`;
+                        }
+
+
+                        return `${pay_type}`;
+                    }
+                },
+                {
+                    "targets":4,
+                    "className": "dt-center",
+                    "width" : '20%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta) {
+                        //<th>操作细节</th>
+                        let action_detail = '';
+                        if(!!row.action_detail){
+                            action_detail = JSON.parse(row.action_detail);
+                        } else {
+                            action_detail = {title:'',id:'',name:''}
+                        }
+
+
+                        return `${action_detail.title}<br>${action_detail.id}:${action_detail.name}`;
+                    }
+                },
+                {
+                    "targets":-1,
+                    "className": "dt-left",
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>操作</th>
+                        let btn_source = ``;
+                        let btn_manual = `<button class="btn btn-primary" onclick="preOrder(${row.id})">补单</button>`;
+
+                        let ret = btn_source+btn_manual;
+                        return `${ret}`;
+                    }
+                },
+            ],
+            "fnFooterCallback": function (nRow, aaData, iStart, iEnd, aiDisplay){
+                //console.log('nRow');
+                //console.log(nRow);
+                //console.log('aaData');
+                //console.log(aaData);
+                //console.log('iStart');
+                //console.log(iStart);
+                //console.log('iEnd');
+                //console.log(iEnd);
+                //console.log('aiDisplay');
+                //console.log(aiDisplay);
+
+                let total = 0;
+                for (let i = 0; i < aiDisplay.length; i++) {
+                    let number = aaData[aiDisplay[i]]['deposit'] * 1;
+                    //console.log(number);
+                    total += number;
+                }
+
+                //console.log('Total');
+                //console.log(total);
+            }
+        });
+
+        order_list_table.columns.adjust();
+    }
+
+    function initDateRangePicker(){
+        $('#reservationtime').daterangepicker(
+            {
+                //timePicker: false,
+                //timePickerIncrement: 30,
+                autoUpdateInput: false,
+                alwaysShowCalendars: true,
+                showCustomRangeLabel: false,
+                //startDate : moment('X',main_vm.query_param.start_ts).format('YYYY-MM-DD'),
+                //endDate : moment('X',main_vm.query_param.end_ts).format('YYYY-MM-DD'),
+                locale:{
+                    format: 'YYYY-MM-DD',
+                    applyLabel: '確認',
+                    cancelLabel: '取消',
+                    fromLabel: '從',
+                    toLabel: '到',
+                    weekLabel: 'W',
+                    customRangeLabel: '自選',
+                    daysOfWeek:["日","一","二","三","四","五","六"],
+                    monthNames: ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"],
+                },
+                ranges: {
+                    '今天': [moment(), moment()],
+                    '昨天': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    '前7天': [moment().subtract(6, 'days'), moment()],
+                    '前30天': [moment().subtract(29, 'days'), moment()],
+                    '本月': [moment().startOf('month'), moment().endOf('month')],
+                    '上個月': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+
+            },
+            function(start, end, label) { // 格式化日期显示框
+                //console.log(start);
+                //console.log(end);
+
+                $('#reservationtime').val(start.format('YYYY-MM-DD') + ' - ' + end.format('YYYY-MM-DD'));
+                main_vm.query_param.start_ts = parseInt(start.format('X'));
+                main_vm.query_param.end_ts = parseInt(end.format('X'));
+
+                //$('#beginTime').val(start.format('YYYY-MM-DD'));
+                //$('#endTime').val(end.format('YYYY-MM-DD'));
+            }
+        );
+        $('#reservationtime').val(moment(main_vm.query_param.start_ts,'X').format('YYYY-MM-DD') + ' - ' + moment(main_vm.query_param.end_ts,'X').format('YYYY-MM-DD'));
+
+    }
+
+
+</script>
+
+</body>
+</html>

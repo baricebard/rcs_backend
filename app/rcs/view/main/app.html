@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selenium Control</title>
+    <link rel="stylesheet" href="/static/adminlte/dist/css/adminlte.css">
+    <link rel="stylesheet" href="/static/adminlte/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+    <link rel="stylesheet" href="/static/adminlte/plugins/fontawesome-free/css/all.css">
+    
+    <!-- jQuery 2.2.3 -->
+    <script src="/static/lte/plugins/jQuery/jquery-2.2.3.min.js"></script>
+    <!-- Bootstrap 3.3.6 -->
+    <script src="/static/backend/js/bootstrap.min.js"></script>
+
+    <!-- Datatables -->
+    <link  href="/static/lte/plugins/datatables/jquery.dataTables.min.css" rel="stylesheet">
+    <script src="/static/lte/plugins/datatables/jquery.dataTables.min.js"></script>
+
+    <!-- <script src="https://cdn.datatables.net/buttons/1.4.2/js/dataTables.buttons.min.js"></script> -->
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script> -->
+    <!-- <script src="https://cdn.datatables.net/buttons/1.4.2/js/buttons.html5.min.js"></script> -->
+    <!-- <link href="https://cdn.datatables.net/buttons/1.4.2/css/buttons.dataTables.min.css" rel="stylesheet"> -->
+
+    <script src="/static/adminlte/plugins/datatables-buttons/js/dataTables.buttons.min.js"></script>
+    <script src="/static/adminlte/plugins/jszip/jszip.min.js"></script>
+    <script src="/static/adminlte/plugins/datatables-buttons/js/buttons.html5.min.js"></script>
+    <link href="/static/adminlte/plugins/datatables-buttons/css/buttons.bootstrap4.min.css" rel="stylesheet">
+
+    <link href="/static/lte/plugins/iCheck/square/blue.css" rel="stylesheet">
+    <script src="/static/lte/plugins/iCheck/icheck.min.js"></script>
+
+    <script src="/static/js/vue3.global.js"></script>
+    <script src="/static/js/axios.min.js"></script>
+
+    <!-- HoldOn -->
+    <link href="/static/holdon/css/HoldOn.css" rel="stylesheet">
+    <script src="/static/holdon/js/HoldOn.min.js"></script>
+
+</head>
+<body class="layout-top-nav">
+    <div class="content-wrapper layout-top-nav" id="app">
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                </li>
+                <li class="nav-item d-none d-sm-inline-block">
+                    <a href="#" class="nav-link" @click.prevent="toggleBrowser($event.target)" id="browser_toggle">{{ browserToogle ? "啟動瀏覽器" : "關閉瀏覽器" }}</a>
+                </li>
+                <li class="nav-item d-none d-sm-inline-block">
+                    <a href="#" v-show="browserToogle" class="nav-link" @click.prevent="mainPage($event.target)" id="main_page_toggle" >管理後台</a>
+                </li>
+                <li class="nav-item d-none d-sm-inline-block">
+                    <a href="#" v-show="!browserToogle" class="nav-link" onclick="showQRcode()" >顯示二維碼</a>
+                </li>
+                <li class="nav-item d-none d-sm-inline-block">
+                    <a href="#" v-show="!browserToogle" class="nav-link" onclick="loadImage()" >LoadImage</a>
+                </li>
+            </ul>
+        </nav>
+        <section class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1>RCS 自動發送</h1>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-right">
+                            <li class="breadcrumb-item"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item active">Contact us</li>
+                        </ol>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- Main content -->
+        <section class="content">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <div class="card">
+                        <div class="overlay" id="overlay">
+                            <i class="fa fa-refresh fa-spin"></i>
+                        </div>
+
+                        <div class="card-header">
+                            <div class="mb-3 form-group">
+                                <label for="fileInput">載入符合格式的電話簿</label>
+                                <input class="form-control-file" type="file" id="fileInput" accept=".csv">
+                            </div>
+                        </div>
+
+                        <div class="card-body" id="table_body" style="display:none;">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="btn-group">
+                                    <button type="button" class="btn btn-danger" id="select-all">全選/取消</button>
+                                    <!-- <button type="button" class="btn btn-warning">Right</button> -->
+                                    </div>  
+                                </div>
+                                
+                            </div>
+                            
+                            <table id="contact_table" class="stripe" cellspacing="0" width="100%" >
+                                <thead>
+                                <tr>
+                                    <th></th><th>匿稱</th><th>號碼</th><th>結果</th><th>內容</th><th>操作</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th></th><th>匿稱</th><th>號碼</th><th>結果</th><th>內容</th><th>操作</th>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <!-- /.box-body -->
+                        <div class="card-footer">
+                            <form action="#" method="post">
+                                <div class="input-group">
+                                    
+                                    <input type="text" name="message" placeholder="Type Message ..." row=3 class="form-control" v-model="message">
+                                    <span class="input-group-append">
+                                        <button type="button" class="btn btn-primary" @click="sendMessageButton()" id="send_msg_button">Send</button>
+                                    </span>
+                                </div>
+                            </form>
+                        </div>
+                        <!-- /.box-footer -->
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+        </section>
+        <!-- /.content -->
+
+        <section class="content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            Information
+                        </div>
+                        <div class="card-body">
+                            圖片路徑: {{image_path}}
+                        </div>
+                        <div class="card-footer">
+                            發送狀態：{{send_count.done}}/{{send_count.total}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>  
+
+        <div class="modal fade show" id="modal-default" aria-modal="true" role="dialog">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">RCS QRCODE</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="margin:0 auto;">
+                        <!-- <img id="qr-code" alt="QR Code" style="width: 300px;height: 300px;"> -->
+                        <img v-show="!!qrcode_src" :src="qrcode_src" alt="QR Code" id="qr-code">
+                        <p v-show="!qrcode_src">沒有二維碼</p>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default float-sm-right" data-dismiss="modal">Close</button>
+                        <!-- <button type="button" class="btn btn-primary">Save changes</button> -->
+                    </div>
+                </div>
+                <!-- /.modal-content -->
+            </div>
+            <!-- /.modal-dialog -->
+        </div>
+    </div>
+    
+</body>
+<script>
+    const { createApp, ref } = Vue
+  
+    user_app = createApp({
+      setup() {
+        const message = ref('自動發送測試')
+        return {
+            message
+        }
+      },
+      data(){
+        return{
+            qrcode_src:'',
+            contact_list : [],
+            message: "",
+            send_count: {done:0, total:0},
+            image_path :'',
+            browserToogle: true,
+            user_info: {} 
+        }
+      }, 
+      methods: {
+        async sendMessageButton(){
+            await sendMessage()
+        },
+        toggleBrowser(domElement) {
+            
+            domElement.classList.add('disabled')
+
+            try {
+                if (this.browserToogle) {
+                    
+                    const response = window.pywebview ? window.pywebview.api.open_browser():console.log('no pywebview api');
+                } else {
+                    
+                    const response = window.pywebview ? window.pywebview.api.close_browser():console.log('no pywebview api');
+                }
+
+                this.browserToogle = !this.browserToogle
+            } catch (error) {
+                console.error('Error stopping browser:', error);
+            }
+
+            domElement.classList.remove('disabled')
+
+        },
+        mainPage(domElement) {
+            domElement.classList.add('disabled')
+            try {
+                window.location.href = '/rcs/main';
+            } catch (error) {
+                console.error('Error navigating to main page:', error);
+            }
+            domElement.classList.remove('disabled')
+        },
+        getUserInfo(){
+            HoldOn.open();
+            fetch('/rcs/main/getUserInfo')
+            .then(response => {
+                if (!response.ok) { // 檢查 HTTP 狀態碼
+                    throw new Error(`HTTP 錯誤：${response.status}`);
+                }
+                return response.json(); // 必須 return
+            })
+            .then( data => {
+                // success 對應區
+                console.log('上傳成功:', data);
+                if(parseInt(data.code) === 0){
+                    this.user_info = data.data;
+                } else {
+                    console.log('錯誤訊息',data.code,data.msg);
+                }
+                console.log('User Info:', this.user_info);
+            }).
+            catch(error => {
+                // error 對應區
+                console.error('上傳失敗:', error);
+            })
+            .finally(() => {
+                // complete 對應區
+                console.log('上傳完成');    // (成功或失敗都會執行)
+                HoldOn.close();
+            });
+        },
+      },
+      mounted() {
+        console.log('app/index 頁面載入完成！');
+        this.getUserInfo();
+      }
+    }).mount('#app')
+
+    
+    async function loadImage(self) {
+        try {
+            const response = await window.pywebview.api.load_image_button();
+            console.log(response);
+            
+            user_app.image_path = response
+
+        } catch (error) {
+            await console.error('Load Image Error:', error);
+        }
+    }
+
+    async function clickSendButton() {
+        try {
+            const response = await window.pywebview.api.click_send_button();
+            //alert(response);
+        } catch (error) {
+            await console.error('Error click send button:', error);
+        }
+    }
+
+    async function sendMessage() {
+        console.log('send message')
+        document.getElementById('send_msg_button').disabled = true
+        try {
+            
+            number_list = user_app.contact_list.map((row, index) => {
+                sent = false
+                if(row.checked) {
+                    return {
+                        id: row.id,
+                        name: row.name,
+                        phone: row.phone,
+                        sent: true,
+                        checked: row.checked
+                    };
+                }
+                
+            }).filter(item => item !== undefined);
+            console.log('number_list')
+            console.log(number_list)
+
+            user_app.send_count.total = number_list.length;
+            user_app.send_count.done = 0;
+
+            send_res = await window.pywebview.api.send_message(user_app.message,number_list);
+            console.log('=== send_res ==')
+            console.log(typeof(send_res));
+            console.log(send_res);
+            //[{"message": "自動發送測試","number": "0928175310","res": true,"dt": "2024-10-22 15:13:22"}]
+            //const log_res = await axios.post('/rcs/api/send_log', {data: JSON.stringify(send_res)})
+
+            //console.log('=== log_res ==')
+            //console.log(log_res);
+        } catch (error) {
+            
+            console.error('Error Send Message:', error);
+        }
+        document.getElementById('send_msg_button').disabled = false
+    }
+
+    async function check_res(...args) {
+        console.log("check_res:")
+        args.forEach(arg => console.log(arg));
+    }
+
+    async function send_done(...args) {
+        // id, msg, number, content, dt
+        console.log("send_done:")
+        args.forEach(arg => console.log(arg));
+
+        for (contact of user_app.contact_list){
+            if(contact.id == args[0]){
+                contact.msg = args[1]
+                contact.content = args[3]
+                contact.dt = args[4]
+                break
+            }
+        }
+
+        if ($.fn.dataTable.isDataTable('#contact_table')) {
+            // $contact_table.draw()
+            $contact_table.rows().invalidate().draw()
+        } 
+    }
+
+    // 更新 QR Code 圖片的函數，供後端調用
+    function updateQRCode(imgSrc) {
+        console.log('updateQRCode called with imgSrc:')
+        console.log(imgSrc)
+        user_app.qrcode_src = imgSrc; // 更新 Vue 的數據
+        const imgElement = document.getElementById('qr-code');
+        if (!!imgSrc) {
+            imgElement.src = imgSrc;
+            imgElement.style.display = 'block';  // 顯示圖片
+            $('#modal-default').modal('show');
+        } else {
+            imgElement.setAttribute('style', 'display: none;');
+            $('#modal-default').modal('hide');
+            $('#overlay').fadeOut('slow');
+        }
+    }
+
+    // function send_done(number){
+    //     console.log('send_done number:')
+    //     console.log(number)
+    //     user_app.send_count.done+=1;
+    // }
+
+    function showQRcode(){
+
+        $('#modal-default').modal('toggle');
+        // const imgElement = document.getElementById('qr-code');
+        // if (!!imgElement.src) {
+        //     $('#modal-default').modal('toggle');
+        // }         
+    }
+
+    function mainPage(){
+        // location.reload(); //reset page
+        location.href = '/rcs/main/index';
+        //location.replace("/rcs/main/index");
+    }
+
+    function inverse_select(user_id){
+        for (user of user_app.contact_list){
+            if(user.id == user_id){
+                user.checked = !user.checked
+                break
+            }
+        }
+        return 
+    }
+
+    $('#select-all').on('click', function() {
+        checked = !user_app.contact_list[0].checked
+        
+        for (user of user_app.contact_list){
+            user.checked = checked
+        }
+        if ($.fn.dataTable.isDataTable('#contact_table')) {
+            //console.log('no')
+            // $contact_table.draw()
+            $contact_table.rows().invalidate().draw()
+        } 
+        return 
+    });
+
+    const inputElement = document.querySelector('input[type="file"]');
+    inputElement.addEventListener('change', function(event) {
+        const file = event.target.files[0]; // 獲取選定的檔案
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            const text = e.target.result;
+            console.log('text:')
+            console.log(text)
+            const rows = text.split(/\r?\n/).filter(row => row.trim() !== '');
+            //const rows = text.split('\r\n');
+            console.log('rows:')
+            console.log(rows)
+            const contacts = [];
+
+            // 將每一行的資料分割成 "名稱" 和 "電話"
+
+            for (let i = 0; i < rows.length; i++) {
+                const cols = rows[i].split(',');
+                if (cols.length >= 2) {
+                    contacts.push({
+                        id: i - 1,
+                        name: cols[0].trim(),
+                        phone: cols[1].trim(),
+                        msg: '',
+                        content: '',
+                        sent: false,
+                        rn: 'None',
+                        dt: '',
+                        checked: true
+                    });
+                }
+            }
+
+            user_app.contact_list = contacts;
+
+        };
+
+        reader.onloadend = function (event) {
+            console.log(user_app.contact_list)
+            $('#table_body').show(); //.hide();
+            $('#overlay').fadeOut('slow');
+            renderContactTable()            
+        }
+
+        reader.onerror = function(e) {
+            console.error("檔案讀取錯誤:", e.target.error);
+        };
+
+        reader.readAsText(file); // 以文字形式讀取檔案
+    });
+
+    function renderContactTable(){
+        if (!$.fn.dataTable.isDataTable('#contact_table')) {
+            console.log('no')
+            var contact_table = $('#contact_table');
+        } else {
+            console.log('yes')
+            $contact_table.destroy();
+        }
+
+        $contact_table = contact_table.DataTable( {
+            "autoWidth": true,
+            "scrollX": false,
+            "data": user_app.contact_list,
+            "order": [[0,"asc"]],
+            "iDisplayLength": 25,
+            "language": {
+                "lengthMenu": "每頁顯示 _MENU_ 筆資料",
+                "zeroRecords": "沒有資料顯示",
+                "info": "顯示第 _PAGE_ 頁, 共 _PAGES_ 頁",
+                "infoEmpty": "沒有允許的資料",
+                "paginate": {
+                    "first":      "第一頁",
+                    "last":       "最後頁",
+                    "next":       "下一頁",
+                    "previous":   "上一頁"
+                },
+                "infoFiltered": "(從全部 _MAX_ 筆資料裡搜索)",
+                "search":"搜索",
+            },
+            "fixedColumns": true,
+            "columns":[
+                {
+                    //<th>勾選</th>
+                    "targets":0,
+                    "className": "dt-center",
+                    "width" : '5%',
+                    "data":'id',
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+
+                        //let checkbox =`<div class="icheck-primary"><input type="checkbox" id="checkbox${row.id}" value='${row.id}'><label for="checkbox${row.id}"></label></div>`
+                        //let checkbox =  `<input type='checkbox' class='icheck' value='${row.id}'>`;
+
+                        let checked = ''
+
+                        if (row.checked){
+                            checked = 'checked'
+                        }
+                        
+                        let checkbox = `<div class="icheck-primary"><input type="checkbox" id="checkbox${row.id}" value='${row.id}' ${checked}><label for="checkbox${row.id}"></label></div>`
+                        
+                        return checkbox;
+                    }
+                },
+                {
+                    "targets":1,
+                    "className": "dt-center",
+                    "data":"name",
+                    "orderable": false,
+                    "render": function(data,type,row,meta){
+                        //<th>匿稱</th>
+
+                        // let avatar = row.avatar_url;
+                        // if(!avatar){
+                        //     avatar = '/template/envelope/img/user_avatar.png';
+                        // }
+
+                        // return `<img src="${avatar}" style="width: 100px">`;
+                        return `${row.name}`;
+                    }
+                },
+                {
+                    "targets":2,
+                    "className": "dt-center",
+                    "data":"phone",
+                    "orderable": false,
+                    "render": function(data,type,row,meta){
+                        //<th>號碼</th>
+                        // return `<span>${row.login_id}</span><br><span>${row.nickname}</span><br><span>${row.pwd}</span>`;
+                        return `<span>${row.phone}</span>`
+                    }
+
+                },
+                {
+                    "targets":3,
+                    "className": "dt-center",
+                    "data":"",
+                    "sort":"reg_time",
+                    "render":function(data,type,row,meta){
+                        //<th>結果</th>
+
+                        // return `${str}${agent_sel}`;
+                        return `${row.msg}<br>${row.dt}`
+                    }
+                },
+                {
+                    "targets":4,
+                    "className": "dt-center",
+                    "data":"",
+                    "sort":"reg_time",
+                    "render":function(data,type,row,meta){
+                        //<th>內容</th>
+
+                        // return `${str}${agent_sel}`;
+                        return `${row.content}`
+                    }
+                },
+                {
+                    "targets": -1,
+                    "className": "dt-left",
+                    "data": null,
+                    "orderable": false,
+                    "render":function(data,type,row,meta){
+                        //<th>操作</th>
+                        //console.log(meta);
+                        let action_str = '';
+                        let counter='';
+                        //action_str  += `<button class='btn btn-success' onclick="showTransferModal(${row.id})">转分</button>`;
+                        //counter = `<button class='btn btn-danger btn-del'>存提</button>`;
+                        // let agency_str = `<button class='btn btn-primary btn-level' onclick="getAgency('${row.user_sn}')">階層</button>`;
+                        // let btn_sms = `<button class='btn btn-primary' onclick="showSms('${row.tel}')">簡訊</button>`;
+                        // let btn_msg = `<button class="btn btn-primary" data-toggle="modal" data-target="#msg_modal" onclick="msgForm('${row.user_id}','${row.name}')">站內信</button>`;
+                        // let edit_str = `<button class='btn btn-primary btn-edit'>會員資料</button>`;
+                        // return del_str+agency_str+btn_sms+btn_msg+edit_str;
+
+                        return action_str;
+                    }
+                }
+            ]
+        } );
+
+        //詷整欄位寬度, 合適的寬度
+        $contact_table.columns.adjust();
+
+        contact_table.on( 'click', 'button.btn-del', function () {
+            let data = $contact_table.row( $(this).parents('tr') ).data();
+
+            // console.log('delete');
+            // console.log(data);
+            //alert( data[0] +"'s salary is: "+ data[ 5 ] );
+        } );
+
+        contact_table.on( 'click', 'button.btn-edit', function () {
+            let data = $contact_table.row( $(this).parents('tr') ).data();
+
+            console.log('edit');
+            console.log(data);
+            //alert( data[0] +"'s salary is: "+ data[ 5 ] );
+            //window.location.href = '/backend/user/detail?user_id='+data.user_id;
+            window.open('/backend/user/detail?user_id='+data.user_id,'_blank');
+        } );
+
+        contact_table.on( 'click', 'input[type="checkbox"]', function (event) {
+            console.log('select')
+            console.log(event)
+
+            let row = $contact_table.row( $(this).parents('tr') ).data();
+            console.log(row);
+
+            inverse_select(row.id)
+
+            return
+        } );
+
+        $contact_table.on( 'draw.dt', function () {
+            //console.log( 'Redraw occurred at: '+new Date().getTime() );
+            //iCheckRender('input');
+        } );
+
+    }
+
+</script>
+</html>

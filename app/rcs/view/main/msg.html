@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {include file="inc/head"/}
+</head>
+
+<body class="hold-transition fixed sidebar-mini">
+
+<!-- Main Header -->
+<header class="main-header">
+    {include file="inc/header"/}
+</header>
+
+<div class="wrapper" id="content">
+
+    <aside class="main-sidebar">
+        {include file="inc/sidebar"/}
+    </aside>
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        <!-- Content Header (Page header) -->
+        <section class="content-header">
+            <h1>
+                訊息管理
+                <!--<small>Optional description</small>-->
+            </h1>
+            <ol class="breadcrumb">
+                <li><a href="#"><i class="fa fa-dashboard"></i>管理後台</a></li>
+                <li class="active">訊息管理</li>
+            </ol>
+        </section>
+
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="box box-default">
+                <div class="overlay" id="overlay" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                
+                <div class="box-header with-border">
+                    <div class="btn-group">
+                        <!-- <button type="button" class="btn btn-warning">Left</button> -->
+                        <button type="button" class="btn btn-danger" @click="showMsg()">新增</button>
+                    </div>
+                </div>
+                <div class="box-body">
+
+                    <table id="msg_table" class="dataTables_wrapper form-inline row-border display" cellspacing="0" width="100%">
+                        <thead>
+                        <tr>
+                            <th>id</th><th>訊息<br>圖片</th><th>狀態</th><th>客服</th><th>操作</th>
+                        </tr>
+                        </thead>
+                        <tfoot>
+                        <tr>
+                            <th>id</th><th>訊息<br>圖片</th><th>狀態</th><th>客服</th><th>操作</th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <!-- /.box-body -->
+            </div>
+        </section>
+        <!-- /.content -->
+
+        <div id="msg_modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content radius">
+                    <div class="modal-header">
+                        <a class="close" data-dismiss="modal" aria-hidden="true" href="javascript:;">×</a>
+                        <h3 class="modal-title" style="color:black;">訊息</h3>
+                        <span v-if="!!target_msg.id">修改</span>
+                        <span v-else="!!target_msg.id">新增</span>
+                    </div>
+                    <div class="modal-body">
+                        <form class="form-horizontal">
+
+                            <!-- <div class="form-group">
+                                <label class="col-sm-2 control-label">時間</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" v-model="target_msg.msg">
+                                </div>
+                            </div> -->
+
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label">發送內容</label>
+                                <div class="col-sm-10">
+                                    <textarea rows="3" class="form-control" v-model="target_msg.msg" placeholder="Enter ..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label">客服號碼</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" v-model="target_msg.cs_tel" placeholder="Enter ...">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-xs-4">
+                                    <a class="btn btn-primary btn-block btn-flat" data-dismiss="modal">關閉</a>
+                                </div>
+                                <div class="col-xs-4">
+                                </div>
+                                <div class="col-xs-4">
+                                    <a class="btn btn-primary btn-block btn-flat" data-dismiss="modal" @click="setMsg()" v-if="target_msg.status == 1 || target_msg.id == 0 ">送出</a>
+                                </div>
+                            </div>
+
+                        </form>
+
+                    </div>
+                    <div class="modal-footer" v-show="!!target_msg.id">
+                        <form class="form-horizontal">
+                            <div class="form-group" v-if="target_msg.status == 1">
+                                <label class="col-sm-2 control-label">上傳圖片</label>
+                                <div class="col-sm-10">
+                                    <label class="col-sm-12 control-label btn form-control btn-primary" style="text-align: center;">選擇圖片
+                                        <input id='room_pic' name='pic' type="file" class="btn btn-primary form-control" style="opacity: 0;" @change="showPic($event)">
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group" v-if="target_msg.status == 1">
+                                <div class="col-sm-12">
+                                    <button type="button" class="btn form-control btn-success" style="margin: 0;" @click="uploadPic()">上傳</button>
+                                </div>
+                                <label class="col-sm-2 control-label">本地的圖片</label>
+                                <div class="col-sm-10">
+                                    <img class="col-sm-6 img-responsive pad" :src="target_pic" alt="本地圖片" v-show="!!target_pic">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                
+                                <label class="col-sm-2 control-label">發送的圖片</label>
+                                <div class="col-sm-10">
+                                    <img class="col-sm-6 img-responsive pad" :src="target_msg.img" alt="圖片" v-show="!!target_msg.img">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="col-xs-8">
+                        </div>
+                        <div class="col-xs-4">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- Main Footer -->
+    <footer class="main-footer">
+        {include file="inc/footer"/}
+    </footer>
+
+    <!-- Control Sidebar -->
+    <aside class="control-sidebar control-sidebar-dark">
+        {include file="inc/sidebar2"/}
+    </aside>
+    <!-- /.control-sidebar -->
+    <!-- Add the sidebar's background. This div must be placed
+         immediately after the control sidebar -->
+    <div class="control-sidebar-bg"></div>
+</div>
+<!-- ./wrapper -->
+
+{include file="inc/extend"/}
+
+{include file='inc/js' /}
+<!-- Morris Chart Start-->
+<script src="/static/lte/plugins/morris/raphael-min.js"></script>
+<script src="/static/lte/plugins/morris/morris.js"></script>
+<!-- Morris Chart End-->
+<!--<script src="/static/lte/plugins/chartjs/2.4/Chart.min.js"></script>-->
+<script>
+
+    let msg_list_table;
+
+    //如果 Header 沒有被載入，這裡就要載入
+    //const { createApp, ref } = Vue;
+
+    main_vm = createApp({
+        setup() {
+            const message = ref('自動發送測試')
+            return {
+                message
+            }
+        },
+        data() {
+            return {
+                account_info:{id:0,nickname:'',user_sn:'',score:0},
+                target_pwd : {old_pwd:'',new_pwd:'',chk_pwd:''},
+                msg_list: [],
+                target_msg: { id: 0, user_id: '', msg: '', img: '', cs_tel: '', status: 0},
+                target_pic: '',
+                selectedFile: null,
+                query_param :{
+                    start_ts:0,
+                    end_ts:0,
+                },
+                table_date:{
+                    start_dt:'',
+                    end_dt:'',
+                }
+            }
+        },
+        methods: {
+            clearTargetMsg:function(){
+                main_vm.target_msg = { id: 0, user_id: '', msg: '', img: '', cs_tel: '', status: 0};
+            },
+            getTargetMsg:function(id){
+                
+                //console.log(id);
+                console.log(this.msg_list);
+                for(let msg of this.msg_list ){
+                    console.log(msg);
+                    if(parseInt(id) === parseInt(msg.id)){
+                        main_vm.target_msg = msg;
+                        break;
+                    }
+                }
+                console.log(main_vm.target_msg);
+            },
+            showMsg:function(){
+                console.log('showMsg');
+                showMsg()
+            },
+            setMsg:function(){
+                //console.log('setMsg');
+                //console.log(main_vm.target_msg);
+
+                $.post({
+                    url:'/rcs/main_msg/setMsg',
+                    data:main_vm.target_msg,
+                    beforeSend:function(){
+                        HoldOn.open();
+                    },
+                    complete:function(){
+
+                        HoldOn.close();
+                    },
+                    success:function(res){
+                        console.log('setMsg: success');
+                        console.log(res);
+
+                        if(parseInt(res.code) === 0){
+                            console.log(res.data.id);
+                            if(!!res.data.id){
+                                let found = false;
+                                for(let key in main_vm.msg_list){
+                                    if(parseInt(main_vm.msg_list[key].id) === parseInt(res.data.id)){
+                                        main_vm.msg_list[key] = res.data;
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                                if(!found){
+                                    main_vm.msg_list.push(res.data);
+                                }
+                            }
+
+                            renderMsgTable();
+                        }
+                        
+                        $('#info_modal_title').text('信息');
+                        $('#info_modal_code').text(res.code);
+                        $('#info_modal_msg').text(res.msg);
+                        $('#info_modal').modal('show');
+                    }
+                });
+            },
+            showPic:function(evt){
+                //console.log('==showPic==');
+                //console.log(evt);
+                
+
+                if (evt.target.files && evt.target.files[0]) {
+                    let fileType = evt.target.files[0]["type"];
+                    let ValidImageTypes = ["image/gif", "image/jpeg", "image/png"];
+                    if ($.inArray(fileType, ValidImageTypes) < 0) {
+                        showMsg('圖片格式錯誤','請重選圖片');
+                        return;
+                    }
+
+                    let reader = new FileReader();
+                    reader.onload = function (e) {
+                        //console.log(e);
+                        main_vm.target_pic = e.target.result;
+                        main_vm.selectedFile = evt.target.files[0];
+                        //main_vm.target_pic = e.target.files[0];
+                    };
+
+                    reader.readAsDataURL(evt.target.files[0]);
+                }
+            },
+            uploadPic:function(){
+
+                if(!main_vm.target_pic){
+                    showMsg('未選擇圖片','請選取圖片');
+                    return;
+                }
+                HoldOn.open();
+
+                // let pic_data = {
+                //     msg_id: this.target_msg.id,
+                //     pic: main_vm.target_pic,
+                // };
+
+                const formData = new FormData();
+                formData.append('file', main_vm.selectedFile); // 對應後端的 request()->file('file')
+                formData.append('msg_id', main_vm.target_msg.id);
+                //let pic_data = formData;
+
+                fetch('/rcs/main_msg/savePic', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    console.log('Response:', response);
+                    if (!response.ok) throw new Error('HTTP 狀態錯誤: ' + response.status);
+                    return response.json();
+                })
+                .then(res => {
+                    // success 對應區
+                    console.log('上傳成功:', res);
+                    console.log(res);
+                    if(parseInt(res.code) === 0){
+
+                        for(let msg of main_vm.msg_list){
+                            if(parseInt(msg.id) === parseInt(res.data.id)){
+                                msg = res.data;
+                            }
+                        }
+                        main_vm.target_msg = res.data;
+                        renderRoomTable();
+                    } else {
+                        showMsg('錯誤訊息',res.code,red.msg);
+                    }
+                })
+                .catch(error => {
+                    // error 對應區
+                    console.error('上傳失敗:', error);
+                })
+                .finally(() => {
+                    // complete 對應區
+                    console.log('上傳完成');    // (成功或失敗都會執行)
+                    HoldOn.close();
+                });
+
+
+
+                // $.post({
+                //     url:"/rcs/main_msg/savePic",
+                //     data:formData,
+                //     complete:function(){
+                //         HoldOn.close();
+                //     },
+                //     success:function(res){
+
+                //         //console.log(res);
+                //         // if(parseInt(res.code) === 0){
+
+                //         //     for(let msg of main_vm.msg_list){
+                //         //         if(parseInt(msg.id) === parseInt(res.data.id)){
+                //         //             msg = res.data;
+                //         //         }
+                //         //     }
+                //         //     main_vm.target_msg = res.data;
+                //         //     renderRoomTable();
+                //         // } else {
+                //         //     showMsg('错误讯息',res.code,red.msg);
+                //         // }
+                //     }
+                // });
+            },
+        },
+        filters:{
+            toDateTime:function(ts,format){
+                // 'YYYY-MM-DD HH:mm:ss'
+                return moment(ts,'X').format(format);
+            }
+        },
+        mounted() {
+            //$('#sidebar_root_payment').addClass('active');
+            //$(`a[href="${location.pathname}"]`).parent().addClass('active');
+
+            //getUserInfo();
+            
+            getMsgList();
+        }
+    }).mount('#content')
+
+    function setMsgStatus(action){
+        $.post({
+            url: '/agency/payment/setOrderStatus',
+            data: { order_id: main_vm.target_order.id,action:action },
+            beforeSend:function(){
+                HoldOn.open();
+            },
+            complete:function(){
+
+                HoldOn.close();
+            },
+            success:function(res){
+                console.log(res);
+
+                if(parseInt(res.code) === 0){
+
+                    for(let key in main_vm.msg_list){
+                        if(parseInt(main_vm.msg_list[key].id) === parseInt(res.data.id)){
+                            main_vm.msg_list[key] = res.data;
+                            renderMsgTable();
+                            break;
+                        }
+                    }
+                }
+                $('#info_modal_title').text('信息');
+                $('#info_modal_code').text(res.code);
+                $('#info_modal_msg').text(res.msg);
+                $('#info_modal').modal('show');
+            }
+        });
+    }
+
+    function showMsg(id){
+        console.log(id)
+        if (!!id) {
+            main_vm.getTargetMsg(id);
+        } else {
+            main_vm.clearTargetMsg();
+        }
+
+        $('#msg_modal').modal('show');
+    }
+
+    function getMsgList(){
+        $.post({
+            url:'/rcs/main_msg/getMsgList',
+            data:{},
+            beforeSend:function(){
+                HoldOn.open();
+            },
+            complete:function(){
+
+                HoldOn.close();
+            },
+            success:function(res){
+                console.log(res);
+
+                if(parseInt(res.code) === 0){
+
+                    main_vm.table_date.start_dt = moment(main_vm.query_param.start_ts,'X').format('YYYY-MM-DD HH:mm:ss');
+                    main_vm.table_date.end_dt = moment(main_vm.query_param.end_ts,'X').format('YYYY-MM-DD HH:mm:ss');
+                    main_vm.msg_list = res.data;
+                    renderMsgTable();
+                } else {
+                    $('#info_modal_title').text('错误信息');
+                    $('#info_modal_code').text(res.code);
+                    $('#info_modal_msg').text(res.msg);
+                    $('#info_modal').modal('show');
+                }
+            }
+        });
+    }
+
+    function renderMsgTable(){
+        //console.log('renderMsgTable');
+        if(!!msg_list_table){
+            msg_list_table.destroy();
+        }
+
+        let $msg_table = $('#msg_table');
+        msg_list_table = $msg_table.DataTable({
+            "autoWidth": true,
+            "scrollX": false,
+            "data": main_vm.msg_list,
+            "order": [[0, "desc"]],
+            "iDisplayLength": 25,   //默認每頁幾筆
+            "language": {
+                "lengthMenu": "每頁顯示 _MENU_ 筆資料",
+                "zeroRecords": "沒有資料顯示",
+                "info": "顯示第 _PAGE_ 頁, 共 _PAGES_ 頁",
+                "infoEmpty": "沒有允許的資料",
+                "paginate": {
+                    "first":      "第一頁",
+                    "last":       "最後頁",
+                    "next":       "下一頁",
+                    "previous":   "上一頁"
+                },
+                "infoFiltered": "(從全部 _MAX_ 筆資料裡搜索)",
+                "search":"搜索"
+            },
+            "fixedColumns": true,
+            "columns": [
+                {
+                    "targets":0,
+                    "className": "dt-center",
+                    "width" : '10%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>id</th>
+                        let id = row.id;
+                        return `${id}`;
+                    }
+                },
+                {
+                    "targets":1,
+                    "className": "dt-right",
+                    "width" : '40%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>訊息<br>圖片</th>
+                        let msg = row.msg;
+                        let img = row.img;
+
+                        return `${msg}<br>${img}`;
+                    }
+                },
+                {
+                    "targets":3,
+                    "className": "dt-center",
+                    "width" : '10%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>狀態</th>
+
+                        let status = row.status;
+                        return `${status}`;
+                    }
+                },
+                {
+                    "targets":4,
+                    "className": "dt-center",
+                    "width" : '20%',
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta) {
+                        //<th>客服</th>
+                        let cs_tel = row.cs_tel;
+                        return `${cs_tel}`;
+                    }
+                },
+                {
+                    "targets":-1,
+                    "className": "dt-left",
+                    "data":null,
+                    "orderable": true,
+                    "render":function(data,type,row,meta){
+                        //<th>操作</th>
+                        let btn_source = ``;
+                        let btn_manual = `<button class="btn btn-primary" onclick="showMsg(${row.id})">修改</button>`;
+
+                        let ret = btn_source+btn_manual;
+                        return `${ret}`;
+                    }
+                },
+            ],
+            "fnFooterCallback": function (nRow, aaData, iStart, iEnd, aiDisplay){
+                //console.log('nRow');
+                //console.log(nRow);
+                //console.log('aaData');
+                //console.log(aaData);
+                //console.log('iStart');
+                //console.log(iStart);
+                //console.log('iEnd');
+                //console.log(iEnd);
+                //console.log('aiDisplay');
+                //console.log(aiDisplay);
+
+                let total = 0;
+                for (let i = 0; i < aiDisplay.length; i++) {
+                    let number = aaData[aiDisplay[i]]['deposit'] * 1;
+                    //console.log(number);
+                    total += number;
+                }
+
+                //console.log('Total');
+                //console.log(total);
+            }
+        });
+
+        msg_list_table.columns.adjust();
+    }
+</script>
+
+</body>
+</html>

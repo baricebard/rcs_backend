@@ -1,0 +1,211 @@
+.talk_recordbox .user {
+    float: left;
+    display: inline;
+    height: 15%;
+    width: 15%;
+    margin-top: 0px;
+    margin-right: 3px;
+    margin-bottom: 0px;
+    margin-left: 0px;
+    font-size: 0.4rem;
+    text-align: center;
+}
+.user img{
+    border-radius: 5px;
+}
+
+.talk_recordtextbg {
+    float: left;
+    width: 1.5%;
+    height: 30px;
+    display: block;
+    padding: 1em 0;
+    background-image: url(../img/talk_recordtext.png);
+    background-repeat: no-repeat;
+    background-position: left 1em;
+}
+
+.talk_recordbox .talk_recordtext {
+    -moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    border-radius: 5px;
+    background-color: #b8d45c;
+    width: 78%;
+    height: auto;
+    display: block;
+    padding: 5px;
+    float: left;
+    color: #333333;
+}
+
+.envelope{
+    width: 80%;
+    height: auto;
+    display: block;
+    float: left;
+}
+.envelope .envelope_body {
+    height: auto;
+    border-radius: 5px 5px 0px 0px;
+    background-color: #f8a23b;
+    padding: 5px;
+    color: #333333;
+}
+
+.envelope_body img{
+    display: inline;
+    border-radius: 5px;
+    width: 20%;
+    height: auto;
+}
+
+.envelope_body .envelope_content{
+    display: inline;
+    position: absolute;
+    margin: 0px 3px;
+    color:#ffffff;
+}
+
+.envelope_body .envelope_content p{
+    font-size: 0.5rem;
+    margin: 0px 3px;
+    color:#ffffff;
+}
+
+/*.envelope_body h3{*/
+    /*display: inline;*/
+    /*!*float: left;*!*/
+/*}*/
+/*.envelope_body span{*/
+    /*display: inline;*/
+    /*!*float: left;*!*/
+/*}*/
+
+
+
+.envelope_foot {
+    border-radius: 0px 0px 5px 5px;
+    background-color: #ffffff;
+    padding: 5px;
+    color: #333333;
+    text-align: right;
+    font-size: 0.5rem;
+}
+
+
+.tab-con2 li {
+    width: 100%;
+    border-bottom:0;
+    padding: 0.5em 0 1em 0;
+}
+
+.send_bar {
+    width: 100%;
+    height: 58px;
+    text-align: center;
+    background: rgb(255, 255, 255) none repeat scroll 0% 0%;
+    position: fixed;
+    bottom: 50px;
+    max-width: 640px;
+    padding-bottom: 5px;
+}
+
+.send_bar_block {
+    height: 50px;
+}
+
+.send_bar .btn{
+    width:25%;
+    float: left;
+    padding: 2px 2px 2px 2px;
+    height:50px;
+}
+
+.send_bar button{
+    font: 14px Tahoma, Geneva, sans-serif;
+    font-style:normal;
+    color:#ffff00;
+    background:#b6231c; /*#d91536;*/
+    border:1px solid #e72323;
+    text-shadow:0px -1px 0px #222222;
+    box-shadow:2px 2px 4px #000000;
+    -moz-box-shadow:2px 2px 4px #000000;
+    -webkit-box-shadow:2px 2px 4px #000000;
+    border-radius:2px 2px 2px 2px;
+    -moz-border-radius:2px 2px 2px 2px;
+    -webkit-border-radius:2px 2px 2px 2px;
+    /*width:100%;*/
+    padding:10px 43px;
+    cursor:pointer;
+    margin:0 auto;
+}
+.send_bar button:active{
+    cursor:pointer;
+    position:relative;
+    top:2px;
+}
+
+.ui-dialog-content select{
+    display: block;
+    width:100%;
+    height: 2em;
+    font-size: 1.5em;
+}
+
+.ui-dialog-content input{
+    display: block;
+    width: 100%;
+    height: 34px;
+    font-size: 1.5em;
+    line-height: 1.42857143;
+    color: #555;
+    background-color: #fff;
+    background-image: none;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    -webkit-box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
+    -webkit-transition: border-color ease-in-out .15s,-webkit-box-shadow ease-in-out .15s;
+    -o-transition: border-color ease-in-out .15s,box-shadow ease-in-out .15s;
+    transition: border-color ease-in-out .15s,box-shadow ease-in-out .15s;
+}
+
+.ui-dialog-content label{
+    width:100%;
+    height: 2em;
+    font-size: 1.5em;
+}
+
+.env_mark {
+    background-image: url(../img/env_mark.png);
+    background-color: #fffaf6;
+    background-repeat:no-repeat;
+    background-size:100%;
+    /*height:100px;*/
+    text-align: center;
+    color:#ffffff;
+}
+
+.env_mark img{
+    border-radius: 5%;
+}
+
+.env_title{
+    height:5em;
+    background: #b6231c none repeat scroll 0% 0%;
+    border-top: 0.25em solid #b6231c;
+    border-radius:0 0 0.1em 0.1em;
+}
+
+.env_bg{
+    background-color: #fffaf6;
+}
+.env_bg li p{
+    color: #0c0c0c;
+}
+
+.img2 img{
+    border:double;
+}
+
+.

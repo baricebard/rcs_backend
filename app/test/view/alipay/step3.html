@@ -1,0 +1,46 @@
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>GO</title>
+    <script>
+
+        function ready(callback) {
+            // 如果jsbridge已经注入则直接调用
+            if (window.AlipayJSBridge) {
+                callback && callback();
+            } else {
+                // 如果没有注入则监听注入的事件
+                document.addEventListener('AlipayJSBridgeReady', callback, false);
+            }
+        }
+
+        ready(function () {
+            try {
+                var a = {
+                    actionType: "scan",
+                    u: '2088332548734425',
+                    a: '{$param.abc}',
+                    m: '{$param.def}',
+                    biz_data: {
+                        s: "money",
+                        u: '2088002454886311',
+                        a: '100.00',
+                        m: decodeURIComponent('20181208180007559954')
+                        //m: QueryString['remark']
+                    }
+                };
+            } catch (b) {
+                returnApp()
+            }
+            AlipayJSBridge.call("startApp", {
+                appId: "20000123",
+                param: a
+            }, function (a) {
+            });
+        });
+
+    </script>
+</head>
+<body>
+</body>
+</html>

@@ -1,0 +1,4 @@
+.thinkphp
+.runtime
+.idea
+!.gitignore

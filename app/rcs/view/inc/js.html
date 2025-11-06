@@ -1,0 +1,143 @@
+<script>
+
+    //取得帐户资料
+    async function getAccountInfo(){
+        $.post({
+            url:'/backend/main/getAccountInfo',
+            //data:data,
+            beforeSend:function(){
+                //$('#header_pwd_changing').show();
+            },
+            complete:function(){
+                //$('#header_pwd_changing').fadeOut('slow');
+                $("body").removeClass("skin-blue").addClass("skin-blue");
+            },
+            success:function(res){
+                //console.log(res);
+
+                if(parseInt(res.code) === 0){
+                    main_vm.account_info = res.data.account;
+                    main_vm.backend_info = res.data.backend;
+                    main_vm.sys_merchant_info = res.data.merchant;
+                } else {
+                    $('#info_modal_title').text('错误信息');
+                    $('#info_modal_code').text(res.code);
+                    $('#info_modal_msg').text(res.msg);
+                    $('#info_modal').modal('show');
+                }
+            }
+        })
+
+    }
+
+    function logout(){
+        window.location.href = '/ag/index/logout'
+    }
+
+    function changePwd(){
+        $('#old_pwd').val('');
+        $('#new_pwd').val('');
+        $('#chk_pwd').val('');
+
+        //modal 在 extend裡面
+        $('#header_pwd_changing').hide();
+        $('#header_chg_pwd_modal').modal('show');
+    }
+
+    function sendPwd(){
+
+        let data = {
+            old_pwd:$('#old_pwd').val(),
+            new_pwd:$('#new_pwd').val(),
+            chk_pwd:$('#chk_pwd').val()
+        };
+
+        if(!data.old_pwd || !data.new_pwd || !data.old_pwd){
+            $('#header_chg_pwd_modal').modal('toggle');
+            showMsg('栏位错误','请按说明填入密码');
+            return false;
+        }
+
+        if(data.old_pwd != main_vm.account_info.pwd){
+            $('#header_chg_pwd_modal').modal('toggle');
+            showMsg('原密码错误','请填入原登入密码');
+            return false;
+        }
+        if(data.new_pwd.length < 6){
+            $('#header_chg_pwd_modal').modal('toggle');
+            showMsg('新密码错误','密码至少六位数');
+            return false;
+        }
+
+        if(data.new_pwd != data.chk_pwd){
+            $('#header_chg_pwd_modal').modal('toggle');
+            showMsg('新密码错误','两次输入的密码不同');
+            return false;
+        }
+
+        $.post({
+            url:'/backend/index/setPwd',
+            data:data,
+            beforeSend:function(){
+                $('#header_pwd_changing').show();
+            },
+            complete:function(){
+                $('#header_pwd_changing').fadeOut('slow');
+            },
+            success:function(res){
+                if(parseInt(res.code) === 0){
+                    showMsg('完成','密码更改完成');
+                    window.location.href = '/ag/index/logout'
+
+                } else {
+                    showMsg('失败','密码更改失败');
+                }
+            }
+        })
+    }
+    function openWindow(url){
+        if(!!url){
+            window.open(url,'_blank');
+        }
+    }
+    function showMsg(title,code,msg,data,url){
+        //let html = template('info_modal_tpl',{title:title,err:err,msg:msg,text:text,url:url});
+
+        $('#info_modal_title').text(title);
+        $('#info_modal_code').text(code);
+        $('#info_modal_msg').text(msg);
+        if(!!data){
+            $('#info_modal_body').text(JSON.stringify(data));
+        }
+
+        $('#info_modal').modal('show');
+    }
+
+    function hideMsg(){
+        $('#info_modal').modal('hide');
+        //window.location.reload();
+    }
+
+    let QueryString = function () {
+        // This function is anonymous, is executed immediately and
+        // the return value is assigned to QueryString!
+        let query_string = {};
+        let query = window.location.search.substring(1);
+        let vars = query.split("&");
+        for (let i=0;i<vars.length;i++) {
+            let pair = vars[i].split("=");
+            // If first entry with this name
+            if (typeof query_string[pair[0]] === "undefined") {
+                query_string[pair[0]] = decodeURIComponent(pair[1]);
+                // If second entry with this name
+            } else if (typeof query_string[pair[0]] === "string") {
+                let arr = [ query_string[pair[0]],decodeURIComponent(pair[1]) ];
+                query_string[pair[0]] = arr;
+                // If third or later entry with this name
+            } else {
+                query_string[pair[0]].push(decodeURIComponent(pair[1]));
+            }
+        }
+        return query_string;
+    }();
+</script>

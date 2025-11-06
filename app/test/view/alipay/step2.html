@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Step2</title>
+    <script type='text/javascript' src='/template/envelope/js/jquery.min.js'></script>
+    <script src="/template/envelope/js/qrcode.min.js"></script>
+</head>
+<body>
+
+<div id="qrcode"></div>
+
+<script>
+    $(function(){
+
+        new QRCode('qrcode','http://env.shang.asia/test/alipay/step3');
+
+    });
+</script>
+</body>
+</html>
